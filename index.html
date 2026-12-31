@@ -109,7 +109,7 @@
     dt{color:var(--muted);font-size:.87rem;line-height:1.5;letter-spacing:-.008em}
     dd{font-size:1.025rem;font-weight:600;letter-spacing:-.026em}
     .schedule{margin-top:3.55rem}
-    .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.35rem;gap:1rem}
+    .section-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:1.35rem;gap:1rem}
     h2{font-size:2rem;letter-spacing:-.054em;line-height:1.2}
     .tabs{background:#f1f1f4;display:inline-flex;align-items:center;padding:4px;gap:1px;border-radius:9px}
     .tabs button{padding:.39rem 1.05rem;color:#545560;line-height:1.5;border-radius:6px;font-size:.9rem;letter-spacing:-.02em;-webkit-text-stroke:.25px}
@@ -172,12 +172,16 @@
      .info{grid-template-columns:1fr;gap:1.3rem;margin-block:3.5rem 4rem}.faqs p{padding-right:0}.faqs summary{font-size:1rem}
      .foot{flex-direction:column;align-items:start;font-size:.82rem;gap:.1rem}
     }
+    @media(max-width:430px){
+     .section-head{gap:.85rem}
+     .tabs{width:100%;display:grid;grid-template-columns:repeat(3,1fr);padding:3px}
+     .tabs button{padding:.55rem .25rem}
+    }
     @media(max-width:420px){
      .facts>div{padding:0 2.1vw 0 3vw;gap:.06rem .45rem}.facts svg{width:18px}dt{font-size:.76rem}dd{font-size:.86rem}
-     .tabs button{padding-inline:.56rem}.tabs{padding:3px}
     }
     @media(max-width:370px){
-     .bar{gap:.55rem}.queue{padding-inline:.5rem}.section-head{flex-wrap:wrap}.facts svg{display:none}.facts>div{grid-template-columns:1fr}
+     .bar{gap:.55rem}.queue{padding-inline:.5rem}.facts svg{display:none}.facts>div{grid-template-columns:1fr}
     }
     @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
     [hidden]{display:none!important}
@@ -243,10 +247,10 @@
     <section class="schedule" id="schedule" aria-labelledby="schedule-title">
       <div class="section-head">
         <h2 id="schedule-title">Schedule</h2>
-        <div class="tabs" role="group" aria-label="Filter lectures">
-          <button type="button" aria-pressed="true">All</button>
-          <button type="button" aria-pressed="false">Week 1</button>
-          <button type="button" aria-pressed="false">Week 2</button>
+        <div class="tabs" role="group" aria-label="Filter lectures by level">
+          <button type="button" data-level="All" aria-pressed="true">All</button>
+          <button type="button" data-level="Beginner" aria-pressed="false">Beginner</button>
+          <button type="button" data-level="Advanced" aria-pressed="false">Advanced</button>
         </div>
       </div>
       <div class="columns tablehead" aria-hidden="true"><span>Date</span><span>Lecture</span><span>Level</span></div>
@@ -332,7 +336,7 @@
       const day = new Date(2027, 0, lecture.date);
       const weekday = document.createElement("span");
       weekday.textContent = days[day.getDay()];
-      row.dataset.week = lecture.date < 11 ? "1" : "2";
+      row.dataset.level = lecture.level;
       const time = row.querySelector("time");
       time.dateTime = "2027-01-" + String(lecture.date).padStart(2, "0");
       time.append(weekday, " Jan " + lecture.date);
@@ -363,10 +367,12 @@
     }
 
     const filters = all(".tabs button");
-    filters.forEach((button, index) => button.onclick = () => {
+    filters.forEach(button => button.onclick = () => {
+      const level = button.dataset.level;
       filters.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
       all(".sessions details").forEach(row => {
-        row.hidden = index !== 0 && row.dataset.week !== String(index);
+        // Shared lectures belong to both tracks.
+        row.hidden = level !== "All" && row.dataset.level !== "All levels" && row.dataset.level !== level;
       });
     });
 
